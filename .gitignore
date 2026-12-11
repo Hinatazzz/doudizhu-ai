@@ -1,0 +1,34 @@
+# Python & venv
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# 本机运行态与日志
+config.json
+.advisor_gui.pid
+gui_error.log
+diag.log
+*.tmp
+
+# 私人游戏截图与调试采集图（含个人账号信息，不上传）
+shots_learn/
+shots_live/
+debug_shots/
+probe_shots/
+num_crops/
+opp_crops/
+eval_gt.json
+
+# 废弃大权重与早期调试归档
+baselines_resnet/
+legacy_debug/
+MEMORY_*.md
+
+# 操作系统与 IDE 杂项
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
