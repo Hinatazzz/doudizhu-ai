@@ -12,7 +12,7 @@ import torch
 from torch import nn
 import torch.nn.functional as F
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(sys.executable) if getattr(sys, 'frozen', False) else os.path.dirname(os.path.abspath(__file__))
 WEIGHTS = os.path.join(HERE, 'weights', 'bid_weights.pkl')
 
 # env 牌值 -> 索引 (3..10,J,Q,K,A,2,X,D) = 0..14

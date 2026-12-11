@@ -6,6 +6,16 @@
 
 ---
 
+## 界面预览
+
+<p align="center">
+  <img src="docs/preview.png" alt="Doudizhu AI Advisor 悬浮窗界面预览（叫分阶段与出牌实战推荐）" width="760">
+</p>
+
+> 左侧为**叫分阶段**（叫牌评分 + 牌力强度 + 实时记牌），右侧为**出牌实战阶段**（置顶双排 15 牌记牌器 + 3 张底牌明暗 + 防炸预警 + 实时校准胜率 + 残局必胜标签 + Top3 候选）。
+
+---
+
 ## 核心特性
 
 ### 1. 高精度实时牌面与桌面状态识别（~70ms / 帧）
@@ -65,7 +75,15 @@ doudizhu-ai/
 
 ## 快速开始（Windows 10 / 11）
 
-### 1. 环境安装（推荐 Python 3.10 ~ 3.13）
+### 方式一：直接下载免安装版（推荐，无需安装 Python / Git）
+
+1. 前往本仓库的 [Releases 页面](https://github.com/Hinatazzz/doudizhu-ai/releases)，下载最新版压缩包（如 `Doudizhu-AI-Advisor-v1.0.0-win64.zip`）。
+2. 将压缩包解压到任意英文或中文路径（如 `D:\DoudizhuAI\`）。
+3. 双击目录内的 **`DoudizhuAI.exe`** 即可直接启动悬浮窗（首次冷启动加载模型约需数秒，请稍候）。
+
+> 提示：若 Windows Defender 弹出未知发布者提示，点击「更多信息 → 仍要运行」即可；如更放心也可选择下方「方式二：从源码运行」自行运行或构建。
+
+### 方式二：从源码运行（推荐 Python 3.10 ~ 3.13）
 
 ```bash
 git clone https://github.com/Hinatazzz/doudizhu-ai.git
@@ -75,9 +93,7 @@ python -m venv venv
 venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-> 注意：`GitPython` 为必装依赖（`DouZero-main` 内部导入链需要）。
-
-### 2. 运行方式
+> 注意：`GitPython` 为必装依赖（`DouZero-main` 内部导入链需要；代码内已设置 `GIT_PYTHON_REFRESH=quiet`，即使本机未安装 Git 也能正常启动）。
 
 ```bash
 # 启动实时悬浮窗（或直接双击 run_advisor.bat）
@@ -90,12 +106,28 @@ venv\Scripts\python.exe advisor.py path/to/screenshot.jpg
 venv\Scripts\python.exe play.py --seat landlord
 ```
 
-### 3. 快捷键与操作说明
+### 快捷键与操作说明
 - **`F8`**（全局热键）：一键开启 / 关闭悬浮窗**鼠标穿透**模式。
 - **拖拽磁吸**：将悬浮窗拖近游戏窗口左/右边缘自动等高吸附；可点击 **`等高吸附`** 按钮开关。
 - **策略切换**：点击底部紫色按钮可在 **`胜率优先` → `策略:均衡` → `策略:冲分`** 之间循环切换（自动记忆到 `config.json`）。
 - **`换窗口`**：同时开启多个牌桌或大厅窗口时手动切换锁定目标。
 - **`存快照`**：遇到特殊画面识别异常时，一键保存当前归一化帧到 `debug_shots/` 用于调试。
+
+---
+
+## 开发与 AI 技术栈
+
+本项目是 **AI 辅助工程开发** 与 **本地强化学习 / 计算机视觉推理** 结合的实践作品：
+
+### 1. 辅助开发所使用的 AI 工具与模型
+- **AI 编程助手**：主要使用 **Google Antigravity** 与 **WorkBuddy** 进行全流程协作开发（涵盖 OpenCV 识别算法重写、桌面状态机、胜率校准、残局求解器、PyQt5 界面重构、自动化测试与打包发布）。
+- **协作大模型**：开发与调试过程中使用了 **Google Gemini** 与 **Anthropic Claude** 系列模型协助代码编写、缺陷排查与文档整理。
+
+### 2. 软件运行时本地 AI 引擎（完全离线运行，不消耗云端 API）
+- **出牌决策模型**：深度蒙特卡洛强化学习 **DouZero**（集成 `douzero_WP` 胜率优先模型与 `douzero_ADP` 冲分模型）+ 蒙特卡洛外部残牌抽样。
+- **叫牌评估模型**：基于 PyTorch 的一维卷积 + 全连接网络 **Net2**（`weights/bid_weights.pkl`）。
+- **残局精确求解**：基于置换表与启发式剪枝的 **Alpha-Beta 博弈树搜索**（`endgame_solver.py`）。
+- **牌面与界面识别**：纯本地 **OpenCV + NumPy** 牌边分割、多通道模板匹配与状态机自愈校准。
 
 ---
 

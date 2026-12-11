@@ -10,10 +10,12 @@
 import os
 import sys
 
+os.environ.setdefault('GIT_PYTHON_REFRESH', 'quiet')
+
 import numpy as np
 import torch
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(sys.executable) if getattr(sys, 'frozen', False) else os.path.dirname(os.path.abspath(__file__))
 if os.path.join(ROOT, 'DouZero-main') not in sys.path:
     sys.path.insert(0, os.path.join(ROOT, 'DouZero-main'))
 

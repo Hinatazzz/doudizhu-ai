@@ -8,6 +8,7 @@
 - 对手剩余张数：左右棕色翻页牌数字识别（B 通道去报警红圈 + 0~9 单字模板匹配，0~20）
 """
 import os
+import sys
 
 import cv2
 import numpy as np
@@ -15,7 +16,7 @@ from PIL import Image
 
 from vision import detect_landlord_side
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(sys.executable) if getattr(sys, 'frozen', False) else os.path.dirname(os.path.abspath(__file__))
 UI_DIR = os.path.join(HERE, 'ui_game_templates')
 
 # 闹钟搜索框 (y1, y2, x1, x2)

@@ -8,13 +8,14 @@
 """
 import glob
 import os
+import sys
 from collections import Counter
 
 import cv2
 import numpy as np
 from PIL import Image
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(sys.executable) if getattr(sys, 'frozen', False) else os.path.dirname(os.path.abspath(__file__))
 TPL_DIR = os.path.join(HERE, 'templates')
 
 POINT = {

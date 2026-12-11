@@ -27,6 +27,13 @@ baselines_resnet/
 legacy_debug/
 MEMORY_*.md
 
+# PyInstaller 打包与发布产物
+build/
+dist/
+*.spec
+*.zip
+release_pkg/
+
 # 操作系统与 IDE 杂项
 .DS_Store
 Thumbs.db

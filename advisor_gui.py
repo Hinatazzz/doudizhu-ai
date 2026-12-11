@@ -15,6 +15,8 @@ import threading
 import time
 from ctypes import wintypes
 
+os.environ.setdefault('GIT_PYTHON_REFRESH', 'quiet')
+
 try:
     sys.stdout.reconfigure(encoding='utf-8')
 except Exception:
@@ -33,7 +35,7 @@ from PIL import Image
 
 
 def _setup_qt_plugins():
-    if os.environ.get('QT_QPA_PLATFORM_PLUGIN_PATH'):
+    if getattr(sys, 'frozen', False) or os.environ.get('QT_QPA_PLATFORM_PLUGIN_PATH'):
         return
     cands = [
         os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -55,9 +57,10 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtCore import Qt, QTimer, QThread, pyqtSignal
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(sys.executable) if getattr(sys, 'frozen', False) else os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(HERE, 'config.json')
-sys.path.insert(0, HERE)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
 
 from game_tracker import GameTracker, side_to_douzero_pos
 from bid_assist import suggest_bid_action
@@ -1379,10 +1382,10 @@ def _ensure_single_instance():
         try:
             old_pid = int(open(pid_file, 'r', encoding='utf-8').read().strip())
             if old_pid > 0 and old_pid != my_pid:
-                # 仅当目标进程确实是 python/pythonw 时才终止
+                # 仅当目标进程确实是 python/pythonw 或本程序 exe 时才终止
                 from window_capture import _get_process_info
                 exe, _ = _get_process_info(old_pid)
-                if exe in ('python.exe', 'pythonw.exe'):
+                if exe in ('python.exe', 'pythonw.exe', 'doudizhuai.exe'):
                     PROCESS_TERMINATE = 0x0001
                     h = ctypes.windll.kernel32.OpenProcess(PROCESS_TERMINATE, False, old_pid)
                     if h:
@@ -1398,8 +1401,32 @@ def _ensure_single_instance():
         pass
 
 
+def _install_excepthook():
+    """在无控制台打包模式下将未捕获异常写入 gui_error.log，便于排查启动故障。"""
+    import traceback
+    orig_hook = sys.excepthook
+
+    def _hook(exc_type, exc_value, exc_tb):
+        try:
+            with open(os.path.join(HERE, 'gui_error.log'), 'a', encoding='utf-8') as f:
+                f.write('\n[%s] UNCAUGHT EXCEPTION:\n' % time.strftime('%Y-%m-%d %H:%M:%S'))
+                traceback.print_exception(exc_type, exc_value, exc_tb, file=f)
+        except Exception:
+            pass
+        orig_hook(exc_type, exc_value, exc_tb)
+
+    sys.excepthook = _hook
+
+
 def main():
+    _install_excepthook()
     _ensure_single_instance()
+    if getattr(sys, 'frozen', False):
+        meipass = getattr(sys, '_MEIPASS', HERE)
+        qt_plug = os.path.join(meipass, 'PyQt5', 'Qt5', 'plugins')
+        if os.path.isdir(qt_plug):
+            from PyQt5.QtCore import QCoreApplication
+            QCoreApplication.addLibraryPath(qt_plug)
     app = QApplication(sys.argv)
     win_info = find_game_window()
     # 即使先开辅助、后开游戏也允许直接启动并自动连接，不再强退弹窗报错！

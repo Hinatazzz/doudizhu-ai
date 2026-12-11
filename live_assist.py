@@ -10,6 +10,8 @@ import random
 import sys
 from collections import Counter
 
+os.environ.setdefault('GIT_PYTHON_REFRESH', 'quiet')
+
 try:
     sys.stdout.reconfigure(encoding='utf-8')
 except Exception:
@@ -17,8 +19,9 @@ except Exception:
 import numpy as np
 from PIL import Image
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, 'DouZero-main'))
+HERE = os.path.dirname(sys.executable) if getattr(sys, 'frozen', False) else os.path.dirname(os.path.abspath(__file__))
+if os.path.join(HERE, 'DouZero-main') not in sys.path:
+    sys.path.insert(0, os.path.join(HERE, 'DouZero-main'))
 
 from vision import detect_hand, to_env
 from assist_agent import ExternalAgent, WinRateAgent, cards_to_str

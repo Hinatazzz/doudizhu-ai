@@ -8,7 +8,7 @@
 import os
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(sys.executable) if getattr(sys, 'frozen', False) else os.path.dirname(os.path.abspath(__file__))
 if os.path.join(HERE, 'DouZero-main') not in sys.path:
     sys.path.insert(0, os.path.join(HERE, 'DouZero-main'))
 
